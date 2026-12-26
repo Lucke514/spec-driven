@@ -8,7 +8,7 @@ An [Agent Skill](https://agentskills.io) for **spec-driven development (SDD)**: 
 specify → clarify → plan → tasks → implement → document → verify
 ```
 
-The planning phases produce artifacts under `specs/<feature-slug>/` in your project:
+The planning phases produce artifacts under `specs/<state>/<feature-slug>/` in your project:
 
 | Artifact | Contents |
 |---|---|
@@ -47,12 +47,34 @@ Just ask for a feature and mention the workflow ("let's do this spec-first"), or
 /spec-driven add user authentication with email + password
 ```
 
+### Organize the specs you already have
+
+Features live in three folders, and the agent moves them as they advance:
+
+```
+specs/
+├── backlog/       # not started: being specified, or approved and waiting
+├── in-progress/   # being built, until merged and verified
+└── archive/       # implemented, superseded or abandoned
+```
+
+If your repo has specs directly under `specs/`, one prompt puts them in place:
+
+```
+/spec-driven organize
+```
+
+It reads each spec's Status, shows what it will move, and asks before moving anything. Moves use `git mv` and the links to what moves are fixed in your Markdown files; other mentions of the old path are listed. Folders it cannot classify are listed and left alone. Monorepos with several `specs/` folders work, and running it twice is safe. Needs Python 3.8+. Until you run it, the skill keeps working with your current layout.
+
+To see the plan yourself, without the agent: `python3 .claude/skills/spec-driven/scripts/organize.py`.
+
 ## Layout
 
 ```
 SKILL.md                     # the workflow and its rules
 assets/                      # templates: spec, plan, tasks, feature docs
-references/                  # deep guidance: writing specs, clean code, verification
+references/                  # deep guidance: writing specs, clean code, verification, spec folders
+scripts/organize.py          # moves features between the state folders and fixes the links
 ```
 
 ## Changelog

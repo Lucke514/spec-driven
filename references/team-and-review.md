@@ -21,7 +21,7 @@ Where the repo shows nothing and the answer matters, ask the user; a guess here 
 
 The bounded enumeration of what else is in flight outside this working tree. Phase 1 (the slug test), Phase 3 (other plans claiming the same files), Phase 5 (claims held on another branch), Phase 7 (specs and plans that claim change-set paths), and Resuming work (a feature whose `specs/<slug>/` is not here) all run it. Run it once per session and reuse the result — with one exception: Phase 5's per-task claim check exists for freshness. Reuse the branch set there, but re-read the other branches' `tasks.md` (step 3) at each claim, because a claim can land after the scan ran.
 
-1. **This tree** — every `specs/*/` in the repo; in a monorepo, each package's `specs/`, not just this one's.
+1. **This tree** — every feature in the repo, in `specs/backlog/`, `specs/in-progress/`, `specs/archive/` and directly under `specs/`; in a monorepo, each package's `specs/`, not just this one's.
 2. **The other active branches**, bounded and newest first — those holding commits not yet merged here:
 
    ```
@@ -31,7 +31,7 @@ The bounded enumeration of what else is in flight outside this working tree. Pha
    ```
 
    Keep the rows whose printed date falls within the last ~90 days — compare that date, never the branch name, and stop at the first row older than the cut. `--count=15` is the bound: if 15 rows survive the date filter, more branches may qualify — list the 15, tell the user the scan is bounded to the 15 most recent, and record that bound with the branch set.
-3. **Read what they hold** — `git ls-tree -r --name-only <branch> | grep -E '(^|/)specs/'` for each surviving branch, then `git show <branch>:<path>` to read the artifacts it lists.
+3. **Read what they hold** — `git ls-tree -r --name-only <branch> | grep -E '(^|/)specs/'` for each surviving branch, then `git show <branch>:<path>` to read the artifacts it lists. Match by slug, not by path: the same feature can be in another state folder there ([spec-folders.md](spec-folders.md)).
 4. **Where branches cannot be enumerated at all**, ask the user which other features are in flight.
 5. **Record the result** — the branch set scanned, or the user's answer, or the bound the scan hit — in the plan's Current state (at Small, next to the tasks in the collapsed `spec.md`). An empty scan means "none", never "not visible".
 

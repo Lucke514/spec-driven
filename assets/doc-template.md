@@ -2,7 +2,7 @@
 
 # [Feature name]
 
-> Spec history: [../specs/<slug>/](../specs/<slug>/)
+> Spec history: [../specs/<state>/<slug>/](../specs/<state>/<slug>/)
 > Status: active
 > Last updated: [YYYY-MM-DD]
 
