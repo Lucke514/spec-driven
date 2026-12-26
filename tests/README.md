@@ -12,7 +12,8 @@ tests/
 ├── RUBRIC.md          # how a run is scored
 ├── scenarios/         # one file per test scenario (the user request + setup)
 ├── runs/              # sandbox projects, one dir per run: runs/<iter>-<scenario>/
-└── results/           # one scorecard per run + iterations.md (the improvement log)
+├── results/           # one scorecard per run + iterations.md (the improvement log)
+└── organize/          # tests for scripts/organize.py
 ```
 
 ## Running one
@@ -24,6 +25,11 @@ tests/
 4. Score the run against `RUBRIC.md` into `tests/results/<NN>-<scenario-slug>.md`.
 
 The agent must never see `RUBRIC.md` — it measures unprompted behavior.
+
+## Script tests
+
+`python3 tests/organize/test_organize.py` checks `scripts/organize.py` on throwaway repos. Run it after
+any change to that script or to the table in `references/spec-folders.md`.
 
 ## What a run is for
 
