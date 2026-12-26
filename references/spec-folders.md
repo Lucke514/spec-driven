@@ -1,6 +1,6 @@
 # Spec folders
 
-Where a feature's folder lives, when it moves, and the `organize` command. Load this at Phase 0 or 1 before creating a folder, before each move below, and when the user asks to organize, sort, standardize or archive the specs a repo already has.
+Where a feature's folder lives, when it moves, and the `organize` command. Creating a feature needs only SKILL.md core rule 3. Load this before each move below, when it is not clear where a feature lives, and when the user asks to organize, sort, standardize or archive the specs a repo already has.
 
 ## The three folders
 

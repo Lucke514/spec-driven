@@ -16,12 +16,14 @@ The planning phases produce artifacts under `specs/<state>/<feature-slug>/` in y
 | `plan.md` | How — components (C#) mapped to requirements, build order, risks |
 | `tasks.md` | Single-session tasks (T#) with acceptance criteria and a verify command |
 
-The agent stops for your review after each planning artifact (spec, plan, tasks) and before implementing any gaps verification finds, and requirements, edge cases, components, and tasks are cross-referenced by ID so the final verification pass is mechanical: every requirement and edge case gets a verdict (met / partially met / not met / spec drift / superseded / deferred).
+The agent asks its clarifying questions, then stops once for your review of the whole proposal (spec, plan, tasks together) and again before implementing any gaps verification finds, and requirements, edge cases, components, and tasks are cross-referenced by ID so the final verification pass is mechanical: every requirement and edge case gets a verdict (met / partially met / not met / spec drift / superseded / deferred).
 
 Two things ship with every feature, enforced as pass/fail gates:
 
 - **Clean code** — no dead code, debug leftovers, commented-out blocks, duplication, or magic values survive a task; the project's lint/format/type/test commands are recorded in the plan and must show no new failures against their recorded baseline before any task is marked done.
 - **Documentation in the repo** — a `docs/<feature>.md` page plus README/CHANGELOG updates, verified against actual behavior like any other requirement.
+
+The structural checks are a script, not prose the agent re-reads: `scripts/validate.py` (Python 3.8+, no dependencies) checks a feature's artifacts before every presentation — header and Status, leftover `[NEEDS CLARIFICATION]` markers, unique ids, and that every requirement maps to a component and to a task whose **Verify** names its evidence. Run it yourself with `python3 scripts/validate.py specs/<state>/<slug>`; it prints `file:line: error|warning: message` and exits 1 on any error.
 
 Depth adapts to the work — trivial changes skip SDD entirely; small features collapse to a single file; large requests are split into one spec per capability.
 
@@ -73,8 +75,12 @@ To see the plan yourself, without the agent: `python3 .claude/skills/spec-driven
 ```
 SKILL.md                     # the workflow and its rules
 assets/                      # templates: spec, plan, tasks, feature docs
-references/                  # deep guidance: writing specs, clean code, verification, spec folders
+references/                  # loaded on demand: specs, sign-off, implement, verification, lifecycle, spec folders, …
+scripts/validate.py          # deterministic checks for spec.md / plan.md / tasks.md
 scripts/organize.py          # moves features between the state folders and fixes the links
+tests/validator/             # validator fixtures; run.sh checks them
+tests/organize/              # tests for organize.py
+tests/budget.py              # words loaded per depth path; fails over budget
 ```
 
 ## Changelog

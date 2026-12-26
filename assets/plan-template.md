@@ -15,6 +15,7 @@
 [What exists today that this builds on or changes: modules, conventions, constraints found by reading the codebase. Real paths.]
 
 - **Architecture**: [how this repo organizes code — layers / feature folders / modules — and where each kind of thing lives; or "no coherent pattern — following the local convention of `path/`". Components respect this.]
+- **In flight**: [the overlap scan's result — branch set scanned, or `— single branch, no team signals`.]
 - `path/to/module` — [role, what changes]
 
 ## Quality gates
@@ -31,15 +32,15 @@
 
 **Base**: `[base branch]` @ `[SHA at Phase 5's start]` — the branch this feature starts from (one that still resolves later, never a bare SHA or `HEAD`) and the commit the baselines were measured on. [Same reference.]
 
-**Integration**: `[direct commits to the base branch, no review policy found | one review-gated change set | N change sets, in order]` — how this change set reaches the branch named in **Base**, who approves it, and which required checks overlap the `pipeline-only` gates. [`references/team-and-review.md` → Discovery.]
+**Integration**: `[direct commits to the base branch, no review policy found | one review-gated change set | N change sets, in order]` — how this change set reaches the branch named in **Base**, who approves it, and which required checks overlap the `pipeline-only` gates. [`references/team-and-review.md` → Integration.]
 
-**Task span**: `— a task is claimed for at most 7 days` — [replace only where this project's tasks legitimately run longer: a claim older than the span is stale, not held (SKILL.md → Phase 5).]
+**Task span**: `— a task is claimed for at most 7 days` — [replace only where this project's tasks legitimately run longer: a claim older than the span is stale, not held (`references/implement.md` → Claiming a task).]
 
-**Measurements**: `[command]` → `[value at Phase 5's start, or "new behavior — no current value"]` @ `[conditions: environment, data scale, concurrency, run count]` — one row per requirement stating a number; omit when none does. [Same reference.]
+**Measurements**: `[command]` → `[value at Phase 5's start, or "new behavior — no current value"]` @ `[conditions: environment, data scale, concurrency, run count]` — one row per requirement stating a number; omit when none does. [`references/verification.md` → Recording gates.]
 
 ## Components
 
-[Each component maps to ≥1 spec `R#`/`E#`; one implementing nothing from the spec is cut. `C#` ids are stable for this plan's lifetime — never renumbered, never reused after deletion; a cut component keeps its number and gets `— cut (Decisions YYYY-MM-DD)`.]
+[Each component maps to ≥1 spec `R#`/`E#`; one implementing nothing from the spec is cut. Coverage is read from these **Implements** lines; `scripts/validate.py` checks it. `C#` ids are stable for this plan's lifetime — never renumbered, never reused after deletion; a cut component keeps its number and gets `— cut (Decisions YYYY-MM-DD)`.]
 
 ### C1 — [Component name]
 
@@ -59,15 +60,6 @@
 1. C1
 2. C2, C3 (parallel)
 3. ...
-
-## Evidence per requirement
-
-[One row per spec `R#` and `E#` — filled in Phase 3, read directly by Phase 7's walk. Resolve a blank cell before presenting the plan (same reference → Evidence per requirement).]
-
-| R#/E# | Evidence (test path / measurement command / stand-in / manual check) | Exists today? |
-|---|---|---|
-| R1 | `test/module_test.py::test_named_case` | no — written by T3 |
-| E1 | `[the stand-in it runs against, per **Dependencies**]` | yes |
 
 ## Data changes, delivery & dependencies
 
@@ -106,13 +98,3 @@
 | Risk | Mitigation |
 |---|---|
 | [What could go wrong] | [How the plan handles it] |
-
-## Requirement coverage
-
-[Sanity check — every spec `R#`/`E#` appears here; Phase 7 checks it for accuracy.]
-
-| Requirement | Covered by |
-|---|---|
-| R1 | C1 |
-| R2 | ... |
-| E1 | C2 |
