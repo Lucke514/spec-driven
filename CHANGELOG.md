@@ -2,11 +2,15 @@
 
 All notable changes to the `spec-driven` skill.
 
-## 3.2.0 (unreleased)
+## 3.2.0
+
+Speed release. Reaching an approved plan cost far more than other spec tools, and a review found the cause was context and ceremony, not checks. This release cuts what an agent loads and does before the first proposal, keeps every sign-off item, and makes cost a hard gate in the test harness so later fixes cannot quietly grow it back.
+
+**Budget.** `wc -w SKILL.md references/*.md assets/*.md` goes from 24,939 to 25,829 words, of which 1,092 are the new `references/spec-folders.md`, loaded only when a feature moves; SKILL.md goes from 7,072 to 2,976. Words loaded on the default path (`tests/budget.py`, the same mapping applied to 3.1.0): Trivial 8,054 → 3,958, Small to the spec 10,668 → 6,974, Standard to the proposal 14,108 → 9,881. Review stops before code: three → one.
 
 **Specs live in state folders, and one command organizes the ones you already have**
 
-- Features live in `specs/backlog/`, `specs/in-progress/` or `specs/archive/`. The Status stays the source of truth: not started goes to `backlog`, Phase 5 until plain **implemented** is `in-progress`, and **implemented**, **superseded** and **abandoned** go to `archive`. The agent moves the folder in the same commit as the change that causes it. The rules are in the new `references/spec-folders.md`.
+- Features live in `specs/backlog/`, `specs/in-progress/` or `specs/archive/`. The Status stays the source of truth: not started goes to `backlog`, Phase 5 until plain **implemented** is `in-progress`, and **implemented**, **superseded** and **abandoned** go to `archive`. The agent moves the folder in the same commit as the change that causes it. The rules are in the new `references/spec-folders.md`; creating a feature needs only SKILL.md core rule 3.
 - **`/spec-driven organize`** puts the specs a repo already has into those folders. It previews, asks once, and moves with `git mv`. It is an argument of the skill and not a second skill, because `npx skills add` installs only the root `SKILL.md`.
 - `scripts/organize.py` does the moves and rewrites the relative links and `specs/<slug>` paths they affect in Markdown. It lists what it cannot classify or rewrite, covers every `specs/` in a monorepo, puts everything back if it fails, and is safe to run twice. Tests: `python3 tests/organize/test_organize.py`.
 - Repos with specs directly under `specs/` keep working as they are until the command is run.
@@ -16,6 +20,55 @@ All notable changes to the `spec-driven` skill.
 - Phase 3 discovers the gates and records Gate, Command, and Where, but runs nothing. The approver no longer waits on full gate runs for an approach they may reject.
 - Phase 5's first step measures the Baseline cells, the **Base** SHA, and the **Measurements** values on the untouched tree, before the first code change. Writing them into the plan is a workflow edit and needs no re-approval.
 - A gate that cannot execute now blocks task one instead of the plan's approval. The Trivial rule (run the gates once before changing) is unchanged.
+
+**Discovery and the overlap scan run only when the repo signals a team**
+
+- New `team-and-review.md` → Team signals, run once at Phase 1 at every depth: one `find` for `CODEOWNERS`/`OWNERS`, `CONTRIBUTING`, and PR/issue templates, plus the overlap scan's `git for-each-ref` for unmerged branches from the last ~90 days.
+- No signal: Discovery and the branch steps are skipped. Owner, Sign-off, and Tracking take their `—` defaults, the overlap result is `— single branch, no team signals`, and the slug test only checks that `specs/<slug>/` and `docs/<slug>.md` do not exist yet.
+- A signal runs only the part it calls for (team file → Discovery, recent branch → full overlap scan). The user saying others work on this triggers both. Core rule 2 sign-off is unchanged.
+- The Small row's partial version is replaced by this rule. The plan template gains an **In flight** line for the overlap result.
+
+**Coverage checklists list only what applies**
+
+- **Operational criteria**: only for features that face users or run in production, and only the items that apply, each with its `R#`/`E#`/`SC#`. An item that does not apply is omitted, not written as a non-goal. `Operational criteria: n/a — <reason>` is valid, and Small no longer requires the line.
+- **Accessibility** and its four sub-items apply only to a UI surface. When they apply, each sub-item still gets its own criterion or non-goal.
+- **Sensitive ground** stays strict at every depth: `Sensitive ground: none touched`, or all five items walked with `R#`/`E#` or an explicit non-goal, each with its Sign-off row.
+- The spec template's Users & scenarios block is shorter. Phase 7's `Coverage:` row copies the spec's lines and adds nothing.
+
+**One proposal review instead of three stops before code**
+
+- Phase 1 drafts the spec. Phase 2 asks the clarification questions (batched, with defaults) as a Q&A turn, not an approval stop, and is skipped when there are no markers. Phases 3–4 then draft the plan and tasks.
+- The agent presents spec + plan + tasks together as one proposal, all three `in-review`, with the magnitude line. One sign-off sets all three `approved`.
+- The user may still ask to review the spec alone before planning (opt-in). Phase 0's split and Phase 7's gap tasks keep their own stops.
+- Unchanged: no artifact is `approved` without having been `in-review`, no approval is asked while markers remain, the waiver rules, the sign-off table, and change requests resetting touched artifacts to `in-review`.
+
+**A deterministic validator replaces the prose id checks**
+
+- New `scripts/validate.py` (Python 3.8+, stdlib only): `python3 scripts/validate.py specs/<slug>`, or the path of a collapsed Small `spec.md`. It prints `file:line: error|warning: message` and exits 1 on any error.
+- It checks the header (Status enum, `Last updated` date), markers left after `draft`, unique `R#`/`E#`/`SC#`/`C#`/`T#`/`G#` ids, that every live `R#`/`E#` reaches a component and a task, that no line names a missing id, that every component has a task, the task anchors, Success criteria at Standard and the Minimum shippable line.
+- SKILL.md runs it before presenting any artifact. The Phase 3 mapping bullet, the Phase 4 coverage bullet and the id half of Resuming work's Artifact cross-check now just run it; their prose checks are gone. The git-history half of the cross-check is unchanged.
+- `tests/validator/run.sh` runs the script against valid and invalid fixtures and checks the templates still parse.
+
+**SKILL.md slimmed to its core; late phases load on demand**
+
+- SKILL.md drops from ~7,000 to ~3,000 words. It keeps the core rules, Adaptive depth, the Workflow table and Phases 0–4. The frontmatter description is shorter but keeps the trigger and "Do not use for" lists.
+- Phases 5 and 6 move to the new `references/implement.md`. Phase 7's terminal status, the gap-approval waiver carve-out and Audit mode move into `references/verification.md`. Change requests mid-flight and Resuming work move to the new `references/lifecycle.md`.
+- The sign-off table moves to the new `references/sign-off.md`. Core rule 2 still names every item in one line and says a waiver never covers them.
+- Each moved section leaves a stub in SKILL.md with an explicit load trigger. The one-line change-request test stays in SKILL.md. Every rule is kept, rewritten in shorter sentences; cross-references now point to the new files.
+
+**Redundant traceability and solo claim commits removed**
+
+- The plan's **Requirement coverage** and **Evidence per requirement** tables are gone. Coverage is read from each component's **Implements**, and `scripts/validate.py` checks it.
+- Each task's **Verify** now names the evidence for its **Implements** ids (test, measurement command, stand-in, or approved manual check). Phase 7's walk starts from those lines. The validator fails any live `R#`/`E#` that no task with a non-empty **Verify** names.
+- The missing-tooling rule moves to Phase 4: where nothing can produce a requirement's evidence, propose a minimal setup, or record the refusal so the approved manual check applies.
+- A separate claim commit is made only when the work spans branches or agents (a team signal, the overlap scan, or the user says so). Solo on one branch, **Owner** lands in the task's own commit.
+
+**Cost is a hard gate in the test harness**
+
+- `tests/RUBRIC.md` checks a pass/fail **Cost budget** before the 12 dimensions: per depth, the instruction words loaded and the tool calls before the first presented artifact, and the review round-trips before code (Small 1, Standard 1, Large Phase 0 + 1 per capability). A run over budget fails whatever its score.
+- D12 now scores ceremony to value: artifact lines and process commits per line of shipped diff.
+- New `tests/budget.py` (stdlib) sums the words each depth's default path loads and fails over its budget, set about 10% above the 3.2.0 measurement.
+- `tests/README.md`: a fix for a new finding is paid for by deleting text at least as costly on the same depth path; edge cases go in on-demand references, never the core; `budget.py` must pass.
 
 ## 3.1.0
 

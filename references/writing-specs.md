@@ -18,13 +18,13 @@ Phase 1's first three acts, in this order:
 
 - **Say what you understood first.** Present the Objective and the open questions as soon as you can state them — before the slug test and Discovery. The user confirming what is being built is worth more than a complete header block, and the answers narrow what the rest of this phase has to look for.
 - **Read what the repo already decided.** If it holds a requirements document for this work — an RFC, PRD, design doc, or the ticket the **Tracking** line points at — read it first and derive the `R#`/`E#` from it, citing it under Decisions, the same derivation rule as a port feature. The spec restates and makes testable what that document already decided; it never re-decides it, and a disagreement with it is a `[NEEDS CLARIFICATION]`.
-- **Test the slug against surviving evidence.** `docs/<slug>.md`, a branch named `<slug>`, `<slug>: ` commits, or a `scope.md` row for it, with no `specs/<slug>/` here or on any other active branch (run the overlap scan — [team-and-review.md](team-and-review.md)), means this feature's artifacts were deleted — recover them under SKILL.md → Resuming work's missing-artifact rule instead of specifying it fresh.
+- **Test the slug against surviving evidence.** Run [team-and-review.md](team-and-review.md) → Team signals first. On its solo path this is one check: neither `specs/<slug>/` nor `docs/<slug>.md` exists yet; if one does, run the full test: `docs/<slug>.md`, a branch named `<slug>`, `<slug>: ` commits, or a `scope.md` row for it, with no `specs/<slug>/` here or on any other active branch (run the overlap scan — [team-and-review.md](team-and-review.md)), means this feature's artifacts were deleted — recover them under [lifecycle.md](lifecycle.md) → Resuming work's missing-artifact check instead of specifying it fresh.
 
 ## The testability rule
 
 Every requirement must let a reviewer answer **"done or not done?"** with a plain yes/no. If judging it needs taste, context, or a meeting, it is not a requirement yet.
 
-The rule reaches the **headline**, not just the criteria under it: an `R#` whose headline carries a quality word — fast, smooth, clean, usable, robust, janky — is not yet an `R#`, because that headline is the string Phase 7, the coverage table, and every `**Implements**` line propagate. Name the subject, the verb, and the observable object; the number belongs in the criterion beneath it.
+The rule reaches the **headline**, not just the criteria under it: an `R#` whose headline carries a quality word — fast, smooth, clean, usable, robust, janky — is not yet an `R#`, because that headline is the string Phase 7, the tasks, and every `**Implements**` line propagate. Name the subject, the verb, and the observable object; the number belongs in the criterion beneath it.
 
 Rewrite vague qualities as observable behavior:
 
@@ -46,7 +46,7 @@ Rewrite vague qualities as observable behavior:
 
 ## Surfaces & their criteria
 
-Name every surface the feature exposes, then cover its row with `R#`/`E#` or say in Non-goals that it is out of scope. Classify the surface, never the framework — "an HTTP contract plus a background job" is the statement; which library serves it is Phase 3's business. A feature with several surfaces carries criteria from each row.
+Name every surface the feature exposes, at every depth, then cover its row with `R#`/`E#` or say in Non-goals that it is out of scope. Classify the surface, never the framework: which library serves it is Phase 3's business. A feature with several surfaces carries criteria from each row.
 
 | Surface | The spec covers — or names as a non-goal |
 |---|---|
@@ -60,10 +60,10 @@ Name every surface the feature exposes, then cover its row with `R#`/`E#` or say
 
 ## Operational criteria
 
-A feature that faces users or runs in production carries these too — an internal library or a pure refactor states in one line that it does not. Cover each item with `R#`/`E#` or say in Non-goals that it is out of scope; discover what this project already commits to by reading the repo (checker config, CI jobs, scripts, stated policy) and never assume a standard it has not adopted. Whatever you cannot answer becomes a `[NEEDS CLARIFICATION]`.
+Only a feature that faces users or runs in production carries these. Any other feature writes one line: `Operational criteria: n/a — <reason>`. Small specs may skip the line. List only the items that apply to this feature, each with its `R#`/`E#`/`SC#`. An item that does not apply is omitted, not written as a non-goal; one that applies but is out of scope goes in Non-goals. Discover what this project already commits to by reading the repo (checker config, CI jobs, scripts, stated policy) and never assume a standard it has not adopted. Whatever you cannot answer becomes a `[NEEDS CLARIFICATION]`.
 
 - [ ] **Load & volume** — the traffic, data size, and concurrency the feature must hold, and what it does past that point.
-- [ ] **Accessibility** — for user-facing surfaces: the standard and level this project already commits to (found in its checker config, CI job, or stated policy). Citing the standard is not covering it: a requirement that names one is not presentable until each item below carries its own criterion or an explicit Non-goal.
+- [ ] **Accessibility** — only when the feature has a UI surface: the standard and level this project already commits to (found in its checker config, CI job, or stated policy). Citing the standard is not covering it: a requirement that names one is not presentable until each item below carries its own criterion or an explicit Non-goal.
   - [ ] **Keyboard reach** — every action the surface offers is reachable and operable without a pointer.
   - [ ] **Focus behavior** — where focus goes on navigation, on opening and closing, and after an action completes.
   - [ ] **Contrast** — stated as the ratio the cited level requires, for text and for meaningful non-text.
@@ -73,19 +73,19 @@ A feature that faces users or runs in production carries these too — an intern
 - [ ] **Degradation** — what the feature does when a dependency it calls is slow, unavailable, or returns an unexpected shape.
 - [ ] **Configuration** — for each config value or secret the feature needs: whether it is required or has a safe default, and what the feature does when it is absent. Phase 3's delivery checklist reads this `R#`/`E#`; it never invents one.
 - [ ] **Rollout signal** — where the feature will reach users in ordered stages, the `SC#` whose signal each stage is judged on. Phase 3 names stages against that `SC#` and never invents a new signal there.
-- [ ] **Partial failure** — where the feature's operation writes in more than one place (two stores, a store plus an external call, a store plus a queue or file): what is left behind when it fails between them, and what makes it consistent again (one transaction, retry, compensating action, reconciliation job). An `R#`/`E#` or an explicit Non-goal — never unstated.
+- [ ] **Partial failure** — where the feature's operation writes in more than one place (two stores, a store plus an external call, a store plus a queue or file): what is left behind when it fails between them, and what makes it consistent again (one transaction, retry, compensating action, reconciliation job).
 
-An item stating a number follows the measured-criteria rule above: an `R#` only when a command here can measure it under the conditions the number actually means — otherwise an `SC#` naming its measurement method and environment.
+An item stating a number follows the **Measured criteria** rule above.
 
 ## Sensitive ground
 
-When the feature touches authentication or authorization, personal or regulated data, secrets and credentials, or money, the spec carries explicit `R#`/`E#` for each item below — or Non-goals states in writing that it does not. Record the walk item by item on the spec's coverage line (`Access control: R3 | Traceability: R4 | Data handling: E2 | Data lifecycle: non-goal | Repeat-request correctness: R7`), the same shape as the accessibility sub-items, so a skipped item is a blank cell and not an absence nothing can see. Phase 7 reports that line back on its `Coverage:` row:
+This walk stays strict at every depth. It covers authentication or authorization, personal or regulated data, secrets and credentials, and money. A feature that touches none of them states one line: `Sensitive ground: none touched`. When it touches any of them, each of the five items below gets an `R#`/`E#` or an explicit Non-goal. Record the walk item by item on the spec's coverage line (`Access control: R3 | Traceability: R4 | Data handling: E2 | Data lifecycle: non-goal | Repeat-request correctness: R7`), so a skipped item shows as a blank cell. Phase 7 reports that line back on its `Coverage:` row:
 
 - [ ] **Access control** — who may do this, and what happens when someone who may not tries.
 - [ ] **Traceability** — what record the action leaves (who did what, when) and where that record is visible.
 - [ ] **Data handling** — what is stored, what appears in outputs, errors, and logs, what is deliberately not logged, and how long it is kept.
 - [ ] **Data lifecycle** — when the feature creates a new store of personal or regulated data: how that data is deleted and exported when its subject is, naming the project's existing erasure, export, or retention path as discovered by reading the repo. An explicit "the project has none" is a valid answer and belongs in Non-goals.
-- [ ] **Correctness under repetition** — for anything moving money, credits, or entitlements: what happens when the same request arrives twice.
+- [ ] **Repeat-request correctness** — for anything moving money, credits, or entitlements: what happens when the same request arrives twice.
 
 Whatever you cannot answer becomes a `[NEEDS CLARIFICATION]` and goes in Phase 2's first batch — these questions change the shape of the plan, so they are asked first.
 
@@ -109,7 +109,7 @@ The Requirements section ends with a **Minimum shippable** line — the smallest
 
 - [ ] Test each requirement: *if this `R#` were absent, would the Objective still be delivered?* Yes → outside the minimum set. No → inside it.
 - [ ] Dependency order is not value order: the plan's Build order says what must come first, never what is worth most. Never derive one from the other.
-- [ ] The line is spec content: settled at Phase 2 with everything else, and changed only through the amendment path, like any `R#`.
+- [ ] The line is spec content: approved with the proposal like everything else, and changed only through the amendment path, like any `R#`.
 - [ ] It is also the scope-creep test — a requirement added during clarification that lands outside the minimum set is stated as such, not carried as if it were load-bearing.
 
 Cutting scope under a deadline reads that line first and defers from **outside** it:
@@ -117,6 +117,6 @@ Cutting scope under a deadline reads that line first and defers from **outside**
 - [ ] Annotate the requirement in place — `— deferred (Decisions YYYY-MM-DD, owner <who>)` — and never delete it, move it to Non-goals, or record it as an accepted limitation: those say the feature deliberately does not do this; a deferral says *not in this change set*.
 - [ ] Record the dated decision in Decisions — what was cut, why, and when it is expected — and route it through the Open follow-through path in [team-and-review.md](team-and-review.md). That is what makes a later session surface it again.
 - [ ] Deferral is the user's decision and always needs explicit sign-off (SKILL.md core rule 2) — an agent never cuts a requirement to save itself work.
-- [ ] Cutting *into* the minimum set is not a cut: it cancels the feature (SKILL.md → Change requests mid-flight) or re-specifies it. Say that plainly instead of shipping a hollow version.
+- [ ] Cutting *into* the minimum set is not a cut: it cancels the feature ([lifecycle.md](lifecycle.md) → Change requests mid-flight) or re-specifies it. Say that plainly instead of shipping a hollow version.
 - [ ] Close the tasks that would have implemented it as `- [~] Waived` or `- [>] Deferred`, and let Phase 7 give the requirement the **deferred** verdict ([verification.md](verification.md) step 3) — not *not met*, which reads as a verification failure nobody chose.
 - [ ] When the deferral comes due the requirement is already written: record a dated Decisions entry taking it back into scope, remove the `— deferred` annotation, plan and schedule its tasks (an **implemented** spec reopens to `in-review` like any amendment), and let Phase 7 verify it **met**.
