@@ -26,7 +26,7 @@
 
 ## Requirements
 
-[Each requirement is testable: a reviewer answers "done or not done?" with yes/no. Ids are stable — never renumbered, never reused. A requirement is never deleted and never moved to Non-goals; it is annotated in place: `— superseded by specs/<slug>/spec.md` · `— accepted limitation (Decisions YYYY-MM-DD)` · `— deferred (Decisions YYYY-MM-DD, owner <who>)`.]
+[Each requirement is testable: a reviewer answers "done or not done?" with yes/no. Ids are stable — never renumbered, never reused. A requirement is never deleted and never moved to Non-goals; it is annotated in place: `— superseded by specs/<state>/<slug>/spec.md` · `— accepted limitation (Decisions YYYY-MM-DD)` · `— deferred (Decisions YYYY-MM-DD, owner <who>)`.]
 
 - **R1** — [subject] [verb] [observable object].
   - Given [precondition], when [action], then [observable result].

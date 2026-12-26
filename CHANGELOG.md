@@ -4,6 +4,13 @@ All notable changes to the `spec-driven` skill.
 
 ## 3.2.0 (unreleased)
 
+**Specs live in state folders, and one command organizes the ones you already have**
+
+- Features live in `specs/backlog/`, `specs/in-progress/` or `specs/archive/`. The Status stays the source of truth: not started goes to `backlog`, Phase 5 until plain **implemented** is `in-progress`, and **implemented**, **superseded** and **abandoned** go to `archive`. The agent moves the folder in the same commit as the change that causes it. The rules are in the new `references/spec-folders.md`.
+- **`/spec-driven organize`** puts the specs a repo already has into those folders. It previews, asks once, and moves with `git mv`. It is an argument of the skill and not a second skill, because `npx skills add` installs only the root `SKILL.md`.
+- `scripts/organize.py` does the moves and rewrites the relative links and `specs/<slug>` paths they affect in Markdown. It lists what it cannot classify or rewrite, covers every `specs/` in a monorepo, puts everything back if it fails, and is safe to run twice. Tests: `python3 tests/organize/test_organize.py`.
+- Repos with specs directly under `specs/` keep working as they are until the command is run.
+
 **Gate baselines move from Plan to the start of Implement**
 
 - Phase 3 discovers the gates and records Gate, Command, and Where, but runs nothing. The approver no longer waits on full gate runs for an approach they may reject.
